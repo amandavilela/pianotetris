@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Piano Tetris</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="i18n.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <header class="top wrap">
+    <hgroup class="brand">
+      <h1>Piano <span>Tetris</span></h1>
+      <p data-i18n="tag">Toque a melodia e encaixe as peças.</p>
+    </hgroup>
+
+    <!-- language: customizable <select> (appearance: base-select) with flags;
+         where unsupported (Firefox), it becomes a plain select with text only -->
+    <label class="select lang">
+      <span class="vh" data-i18n="langLabel">Idioma</span>
+      <select id="lang">
+        <button><selectedcontent></selectedcontent></button>
+        <option value="pt" lang="pt-BR"><svg class="flag" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#009c3b"/><path d="M10 1.6 18.4 7 10 12.4 1.6 7z" fill="#ffdf00"/><circle cx="10" cy="7" r="3.1" fill="#002776"/></svg><span>Português</span></option>
+        <option value="en" lang="en"><svg class="flag" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#fff"/><path d="M0 0h20v1.08H0zm0 2.15h20v1.08H0zm0 2.15h20v1.08H0zm0 2.16h20v1.07H0zm0 2.15h20v1.08H0zm0 2.15h20v1.08H0zm0 2.16h20V14H0z" fill="#b22234"/><rect width="8" height="7.54" fill="#3c3b6e"/></svg><span>English</span></option>
+      </select>
+    </label>
+  </header>
+
+  <main class="game wrap">
+    <!-- status: expected note, score and progress -->
+    <div class="status" role="status">
+      <p class="now" id="now">
+        <b class="chip" id="nowN">Mi</b>
+        <span class="now-labels">
+          <span data-i18n="play">toque</span>
+          <span><span data-i18n="next">depois:</span> <b id="nxN"></b></span>
+        </span>
+      </p>
+      <dl class="score">
+        <div><dt data-i18n="hits">certas</dt><dd id="sOk">0</dd></div>
+        <div class="bad"><dt data-i18n="misses">erros</dt><dd id="sBad">0</dd></div>
+        <div><dt data-i18n="lines">linhas</dt><dd id="sLines">0</dd></div>
+      </dl>
+      <p class="prog">
+        <span id="prog">nota 1 de 37</span>
+        <progress id="bar" max="37" value="0" aria-labelledby="prog"></progress>
+      </p>
+    </div>
+
+    <!-- well: JS inserts the 180 cells; .fall is the falling piece -->
+    <div class="cab" id="cab">
+      <div class="well" id="well">
+        <div class="fall" id="fall"><b></b><b></b><b></b><b></b></div>
+        <p class="shout" id="shout"></p>
+      </div>
+
+      <section class="ov" id="ov" aria-labelledby="ovT">
+        <h2 id="ovT">Piano Tetris</h2>
+        <p id="ovP">Toque no piano a nota marcada na peça que está caindo.</p>
+        <button class="btn" id="ovB" type="button">Jogar</button>
+
+        <section class="share" id="share" aria-labelledby="shT" hidden>
+          <h3 id="shT" data-i18n="shareTitle">Compartilhe seu resultado</h3>
+          <ul>
+            <li><button class="sh" id="shNative" type="button" hidden data-i18n="shareNative">Compartilhar…</button></li>
+            <li><a class="sh" data-net="whatsapp" target="_blank" rel="noopener">WhatsApp</a></li>
+            <li><a class="sh" data-net="x" target="_blank" rel="noopener">X</a></li>
+            <li><a class="sh" data-net="bluesky" target="_blank" rel="noopener">Bluesky</a></li>
+            <li><a class="sh" data-net="threads" target="_blank" rel="noopener">Threads</a></li>
+            <li><a class="sh" data-net="facebook" target="_blank" rel="noopener">Facebook</a></li>
+            <li><a class="sh" data-net="linkedin" target="_blank" rel="noopener">LinkedIn</a></li>
+          </ul>
+        </section>
+      </section>
+    </div>
+
+    <section class="piano" aria-label="Piano">
+      <!-- JS generates the keys inside #keys -->
+      <div class="case">
+        <div class="keys hinted" id="keys"></div>
+      </div>
+      <!-- game controls: below the piano on desktop, below the well on phones -->
+      <div class="controls">
+        <label class="select speed">
+          <span data-i18n="speedLabel">Velocidade</span>
+          <select id="spd">
+            <option value="1.6" selected data-i18n="slow">Lenta</option>
+            <option value="1" data-i18n="normal">Normal</option>
+            <option value=".6" data-i18n="fast">Rápida</option>
+            <option value=".35" data-i18n="insane">Insana</option>
+          </select>
+        </label>
+        <label class="toggle"><input type="checkbox" id="hint" checked> <span data-i18n="hint">Destacar a tecla</span></label>
+        <!-- JS swaps the buttons' icon (data-icon) and text/name -->
+        <button class="btn alt" id="listen" type="button" data-icon="note">Ouvir melodia</button>
+        <button class="btn alt icon" id="pause" type="button" data-icon="pause" aria-label="Pausar" title="Pausar" hidden></button>
+      </div>
+      <!-- shortcut help: only shows with a mouse/trackpad (pointer: fine), i.e. where there is a keyboard -->
+      <p class="keys-help" data-i18n-html="keysHelp">Duas oitavas, do Dó⁴ (dó central) ao Dó⁶. No teclado, a melodia fica toda na fileira do meio: <kbd data-code="KeyA">A</kbd>–<kbd data-code="KeyK">K</kbd> vão do Lá⁴ ao Lá⁵, e <kbd data-code="KeyL">L</kbd> <kbd data-code="Semicolon">Ç</kbd> seguem até o Dó⁶. As pretas ficam logo acima: <kbd data-code="KeyW">W</kbd> <kbd data-code="KeyR">R</kbd> <kbd data-code="KeyT">T</kbd> <kbd data-code="KeyU">U</kbd> <kbd data-code="KeyI">I</kbd> <kbd data-code="KeyO">O</kbd>. O trecho grave fica em <kbd data-code="KeyZ">Z</kbd>–<kbd data-code="KeyB">B</kbd>. <kbd>Esc</kbd> pausa.</p>
+
+      <section class="how" aria-labelledby="howT">
+        <h2 id="howT" data-i18n="howTitle">Como jogar</h2>
+        <ul>
+          <li data-c="I" data-i18n="how1">Cada peça que cai é uma nota. Toque a nota e a peça cai no melhor encaixe.</li>
+          <li data-c="Z" data-i18n="how2">Nota errada: a peça racha e cai num lugar ruim.</li>
+          <li data-c="L" data-i18n="how3">Demorou e a peça encostou na pilha: conta como erro.</li>
+          <li data-c="G" data-i18n="how4">Três erros seguidos: sobe uma linha de lixo por baixo.</li>
+          <li data-c="T" data-i18n="how5">Pilha no topo: fim de jogo.</li>
+          <li data-c="S" data-i18n="how6">Enquanto a melodia toca em "Ouvir melodia", o jogo fica parado.</li>
+        </ul>
+      </section>
+    </section>
+  </main>
+
+  <!-- sound notice on phones (JS shows it once, on the first game) -->
+  <p class="toast" id="toast" role="status" hidden></p>
+
+  <footer class="foot wrap">
+    <p><span data-i18n="madeBy">Desenvolvido por</span> <a href="https://amandavilela.me">Amanda Vilela</a></p>
+    <p class="credit" data-i18n="credit">Melodia: Korobeiniki, canção folclórica russa (domínio público), simplificada e sem ritmo.</p>
+  </footer>
+</body>
+</html>

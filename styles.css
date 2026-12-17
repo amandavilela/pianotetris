@@ -1,0 +1,1420 @@
+/* ==========================================================================
+   Piano Tetris: styles (mobile first)
+
+   The base is the phone. Each section grows with min-width, right below the
+   rule it adjusts:
+     481px  past small phones: controls and status at full size
+     600px  tablet: the piano goes back into the page flow (no longer fixed)
+     900px  desktop: piano next to the well
+
+   Contents:
+   1. Variables and base
+   2. Piece colors
+   3. Buttons and fields
+   4. Header
+   5. Game layout
+   6. Status (note, score, progress)
+   7. Well and pieces
+   8. Overlay and sharing
+   9. Piano
+   10. Keyboard help and "How to play"
+   11. Footer
+   12. HUD over the well (phones, from the first game on)
+   ========================================================================== */
+
+
+/* 1. Variables and base
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#f8f8f8, #0d0e12);
+  --ink: light-dark(#16161a, #f1f1f3);
+  --mute: light-dark(#5d5d66, #9a9aa6);
+  --line: light-dark(rgb(0 0 0 / .09), rgb(255 255 255 / .08));
+  --panel: light-dark(#fff, #17181e);
+  --panel-2: light-dark(#ecebe5, #22232b);
+
+  --acc: #b6f000;      /* lime green: accent, primary button */
+  --acc-dark: #7fa800;
+  --bad: #e5383b;      /* miss */
+  --console: #0b0b0f;  /* well and piano background */
+
+  --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius: 16px;
+  --card-shadow: 0 0 0 1px var(--line) inset, 0 10px 30px -12px rgb(0 0 0 / .35);
+  --pill-shadow: 0 0 0 1px var(--line) inset, 0 4px 14px -8px rgb(0 0 0 / .3);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* The game-over explosion throws blocks hundreds of pixels past the screen
+   edges. Clipping on body alone isn't enough: with html at overflow: visible,
+   body's overflow is handed to the viewport, and iOS Safari ignores it for
+   touch scrolling, so the page got wider, zoomed out and the piano moved.
+   Giving html its own overflow-x keeps body's clip on body itself, so the
+   blocks are cut at the page edges in every browser. */
+html {
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  overflow: clip; /* both axes: nothing legitimate overflows body (fixed elements aren't clipped) */
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 var(--font);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.wrap {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+/* visible to screen readers only */
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* 2. Piece colors
+   Used in the well, the expected note, the highlighted key and "How to play".
+   ========================================================================== */
+
+[data-c=I] { --k: #b6f000; }
+[data-c=O] { --k: #ffd23f; }
+[data-c=T] { --k: #c77dff; }
+[data-c=S] { --k: #2ec4f1; }
+[data-c=Z] { --k: #ff5d8f; }
+[data-c=J] { --k: #4d7cfe; }
+[data-c=L] { --k: #ff8c42; }
+[data-c=G] { --k: #6b6b74; } /* garbage line */
+
+
+/* 3. Buttons and fields
+   ========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--acc);
+  color: #111;
+  font: 600 15px var(--font);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 6px 18px -6px rgb(182 240 0 / .7);
+  transition: translate .12s, box-shadow .12s;
+}
+
+.btn:hover {
+  translate: 0 -1px;
+  box-shadow: 0 10px 22px -8px rgb(182 240 0 / .8);
+}
+
+.btn:active {
+  translate: 0 1px;
+}
+
+.btn.alt {
+  padding-inline: 13px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 14px;
+  box-shadow: var(--pill-shadow);
+}
+
+@media (min-width: 481px) {
+  .btn.alt {
+    padding-inline: 20px;
+    font-size: 15px;
+  }
+}
+
+.btn.alt:hover {
+  box-shadow:
+    0 0 0 1px light-dark(rgb(0 0 0 / .2), rgb(255 255 255 / .2)) inset,
+    0 8px 18px -10px rgb(0 0 0 / .4);
+}
+
+/* Button icons: a mask painted with the text color, picked by data-icon
+   (JS swaps it on pause/resume etc.). With .icon, the button is icon-only,
+   in a 44px circle; without .icon, icon + text */
+.btn.icon {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}
+
+.btn[data-icon]::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask: var(--i) no-repeat center / contain;
+}
+
+[data-icon=note]  { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 3v10.55A4 4 0 1 0 12 17V7h6V3z'/%3E%3C/svg%3E"); }
+[data-icon=stop]  { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' rx='2'/%3E%3C/svg%3E"); }
+[data-icon=pause] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='5' width='4' height='14' rx='1'/%3E%3Crect x='14' y='5' width='4' height='14' rx='1'/%3E%3C/svg%3E"); }
+[data-icon=play]  { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5.5v13a1 1 0 0 0 1.5.85l10.4-6.5a1 1 0 0 0 0-1.7L9.5 4.65A1 1 0 0 0 8 5.5z'/%3E%3C/svg%3E"); }
+
+.select select {
+  min-height: 44px;
+  padding: 0 32px 0 13px;
+  border: 0;
+  border-radius: 999px;
+  appearance: none;
+  background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;
+  color: var(--ink);
+  font: 600 14px var(--font);
+  cursor: pointer;
+  box-shadow: var(--pill-shadow);
+}
+
+@media (min-width: 481px) {
+  .select select {
+    padding: 0 38px 0 18px;
+    background-position: right 14px center;
+    font-size: 15px;
+  }
+}
+
+/* Speed: the label is visible, inside the same pill as the select */
+.select.speed {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--pill-shadow);
+}
+
+.select.speed span {
+  padding-left: 14px;
+}
+
+.select.speed select {
+  padding-left: 6px;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+@media (min-width: 481px) {
+  .select.speed {
+    font-size: 13px;
+  }
+
+  .select.speed span {
+    padding-left: 18px;
+  }
+}
+
+/* Language: customizable <select> with flags. Closed, it shows only the
+   flag; open, flag + name. Without support, it stays a plain select. */
+.lang select,
+.lang select::picker(select) {
+  appearance: base-select;
+}
+
+.lang select::picker-icon {
+  display: none; /* uses the same arrow as the other selects (background) */
+}
+
+.lang button {
+  display: flex;
+  align-items: center;
+}
+
+.lang selectedcontent span {
+  position: absolute; /* closed: only the flag (the name stays in the option, for screen readers) */
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.flag {
+  width: 22px;
+  height: 15px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .12);
+  flex: none;
+}
+
+.lang select::picker(select) {
+  margin-top: 6px;
+  padding: 6px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--card-shadow);
+}
+
+.lang option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  border-radius: 10px;
+  font: 600 14px var(--font);
+  cursor: pointer;
+}
+
+.lang option::checkmark {
+  display: none;
+}
+
+.lang option:hover,
+.lang option:focus-visible {
+  background: var(--panel-2);
+}
+
+/* selected option: accent background and bold (on top of hover) */
+.lang option:checked {
+  background: var(--acc);
+  color: #111;
+  font-weight: 800;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--panel);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px var(--line) inset;
+  justify-self: start;
+}
+
+.toggle input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--acc-dark);
+}
+
+
+/* 4. Header
+   Brand on the left, language in the right corner. The game controls live
+   in .controls, next to the piano (section 9).
+   ========================================================================== */
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 12px 10px;
+}
+
+.brand {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  column-gap: 12px;
+  margin: 0;
+}
+
+@media (min-width: 481px) {
+  .top {
+    padding-block: 18px 16px;
+  }
+}
+
+/* logo: a T tetromino drawn with one square and three shadows */
+.brand::before {
+  content: "";
+  grid-row: span 2;
+  width: 12px;
+  height: 12px;
+  margin: 0 28px 14px 0;
+  border-radius: 3px;
+  background: #c77dff;
+  box-shadow: 14px 0 0 #2ec4f1, 28px 0 0 #b6f000, 14px 14px 0 #ff8c42;
+  rotate: -8deg;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.02em;
+}
+
+.brand h1 span {
+  background: linear-gradient(90deg, var(--acc-dark), #2ec4f1 45%, #c77dff 75%, #ff5d8f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand p {
+  display: none; /* the tagline only shows from 481px up */
+  margin: 3px 0 0;
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+@media (min-width: 481px) {
+  .brand p {
+    display: block;
+  }
+}
+
+
+/* 5. Game layout
+   Phone: everything stacked, full-width well.
+   Tablet (600px): well width computed to fit the screen height.
+   Desktop (900px): status on top, well and piano side by side, aligned at the top.
+   --ww is the well width.
+   ========================================================================== */
+
+.game {
+  --ww: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 12px;
+  padding-bottom: 36px;
+}
+
+.status {
+  width: 100%;
+  max-width: 520px;
+}
+
+.cab {
+  width: var(--ww);
+}
+
+.piano {
+  width: 100%;
+  max-width: 640px;
+  margin-top: 6px;
+}
+
+@media (min-width: 600px) {
+  .game {
+    --ww: min(100%, 520px, max(220px, (100svh - 450px) * 10 / 18));
+  }
+}
+
+@media (min-width: 900px) {
+  .game {
+    --ww: min(520px, max(300px, (100svh - 210px) * 10 / 18));
+    grid-template-columns: var(--ww) minmax(0, 1fr);
+    grid-template-areas:
+      "status status" /* full-width status */
+      "cab    piano";
+    align-items: start;
+    gap: 12px 40px;
+  }
+
+  .status {
+    grid-area: status;
+    max-width: none;
+  }
+  .cab    { grid-area: cab; }
+
+  .piano {
+    grid-area: piano;
+    max-width: none;
+    margin-top: 0;
+  }
+}
+
+
+/* 6. Status: expected note, score and progress
+   ========================================================================== */
+
+.status {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "now  score"
+    "prog prog";
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--card-shadow);
+}
+
+@media (min-width: 481px) {
+  .status {
+    gap: 10px 16px;
+    padding: 10px;
+  }
+}
+
+.now {
+  grid-area: now;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+/* the expected note takes the color of the falling piece (data-c on #now) */
+.chip {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  height: 44px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: var(--k, var(--acc));
+  color: #111;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow:
+    inset 0 3px 0 rgb(255 255 255 / .35),
+    inset 0 -4px 0 rgb(0 0 0 / .18),
+    0 6px 16px -6px var(--k, var(--acc));
+}
+
+@media (min-width: 481px) {
+  .chip {
+    min-width: 58px;
+    height: 52px;
+    font-size: 26px;
+  }
+}
+
+.now-labels {
+  display: grid;
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.now-labels b {
+  color: var(--ink);
+}
+
+.score {
+  grid-area: score;
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  text-align: center;
+}
+
+/* number on top, label below (in the HTML the <dt> comes first) */
+.score div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 5px 6px;
+  border-radius: 10px;
+  background: var(--panel-2);
+  line-height: 1.1;
+}
+
+.score dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.score dt {
+  margin-top: 2px;
+  color: var(--mute);
+  font-size: 10px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.score .bad dd {
+  color: var(--bad);
+}
+
+@media (min-width: 481px) {
+  .score {
+    gap: 6px;
+  }
+
+  .score div {
+    min-width: 46px;
+    padding: 6px 8px;
+  }
+}
+
+.prog {
+  grid-area: prog;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0 4px 2px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.prog progress {
+  flex: 1;
+  height: 8px;
+  border: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--panel-2);
+}
+
+.prog progress::-webkit-progress-bar {
+  background: var(--panel-2);
+}
+
+.prog progress::-webkit-progress-value {
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--acc-dark), var(--acc));
+  transition: width .25s;
+}
+
+.prog progress::-moz-progress-bar {
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--acc-dark), var(--acc));
+}
+
+
+/* 7. Well and pieces
+   .cab = console frame; .well = 10×18 grid (<i> cells generated in JS);
+   .fall = falling piece (4 <b> positioned by --x/--y).
+   ========================================================================== */
+
+.cab {
+  position: relative;
+  padding: 6px;
+  border-radius: 16px;
+  container-type: inline-size; /* the well uses its width (cqi) to compute its height */
+  background: linear-gradient(160deg, #1b1c24, var(--console) 40%);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / .06) inset,
+    0 0 0 3px light-dark(#1e1f27, #23242d),
+    0 24px 50px -20px rgb(0 0 0 / .6);
+}
+
+@media (min-width: 600px) {
+  .cab {
+    padding: 10px;
+    border-radius: 20px;
+  }
+
+}
+
+/* Phone: the well takes the full width, and its height is the smaller of the
+   10×18 ratio (square cells) and the space above the fixed piano. On short
+   phones cells get slightly wider than tall, never beyond 1.8/1.3 (~1.4:1).
+   From 600px up, the fixed ratio comes back. */
+.well {
+  --fit: calc(100svh - var(--ph) - 44px - env(safe-area-inset-bottom)); /* space above the piano */
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(18, 1fr);
+  gap: 1px;
+  height: min(100cqi * 1.8, max(100cqi * 1.3, var(--fit)));
+  overflow: hidden;
+  border-radius: 10px;
+  background: #0a0a0d;
+  container-type: inline-size;
+}
+
+@media (min-width: 600px) {
+  .well {
+    height: auto;
+    aspect-ratio: 10 / 18;
+  }
+}
+
+/* cells and blocks: note name written on the block */
+.well i,
+.fall b {
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  font: 600 max(9px, 3.6cqi)/1 var(--font);
+}
+
+.well i {
+  background: #14151b;
+  color: rgb(0 0 0 / .65);
+  font-style: normal;
+}
+
+/* block bevel: light on top, dark at the bottom */
+.well i[data-c],
+.fall b {
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / .4),
+    inset 2px 0 0 rgb(255 255 255 / .15),
+    inset 0 -3px 0 rgb(0 0 0 / .22),
+    inset -2px 0 0 rgb(0 0 0 / .12);
+}
+
+.well i[data-c] {
+  background: var(--k);
+}
+
+/* cracked block (wrong note) */
+.well i[data-s=bad],
+.fall b[data-s=bad] {
+  background: repeating-linear-gradient(45deg, var(--k) 0 5px, var(--bad) 5px 8px);
+  color: #fff;
+  text-shadow: 0 1px 1px rgb(0 0 0 / .4);
+}
+
+/* full line blinking before it disappears */
+.well i.fx {
+  animation: flash-cell .25s steps(2, jump-none) 2 both;
+}
+
+@keyframes flash-cell {
+  to { background: #fff; }
+}
+
+.fall {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.fall b {
+  position: absolute;
+  left: calc(var(--x) * 10%);
+  top: calc(var(--y) * 100% / 18);
+  width: calc(10% - 1px);
+  height: calc(100% / 18 - 1px);
+  background: var(--k);
+  color: rgb(0 0 0 / .75);
+  font-size: max(10px, 4.2cqi);
+  transition: left .14s ease, top .14s linear;
+}
+
+.fall b[data-s=ok] {
+  color: rgb(0 0 0 / .35);
+}
+
+/* current piece, waiting for the note */
+.fall b.cur {
+  z-index: 2;
+  box-shadow: inset 0 0 0 2px #fff, 0 0 14px var(--k);
+  animation: pulse .6s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to { box-shadow: inset 0 0 0 2px rgb(255 255 255 / .7), 0 0 4px var(--k); }
+}
+
+.fall.snap b { transition: none; }
+.fall.drop b { transition: top .15s cubic-bezier(.5, 0, 1, 1); }
+
+/* "TETRIS!" when clearing 4 lines */
+.shout {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: #fff;
+  font: 800 11cqi/1.1 var(--font);
+  text-align: center;
+  text-shadow: 0 0 18px var(--acc);
+  opacity: 0;
+  scale: .6;
+  pointer-events: none;
+  transition: opacity .2s, scale .3s;
+}
+
+.shout.on {
+  opacity: 1;
+  scale: 1;
+}
+
+/* wrong note */
+.cab.shake {
+  animation: shake .22s;
+}
+
+@keyframes shake {
+  25% { translate: -5px 0; }
+  75% { translate: 5px 0; }
+}
+
+/* game over: red glow and exploding blocks (--dx, --dy, --r come from JS) */
+.cab.flash {
+  animation: flash-red .4s;
+}
+
+@keyframes flash-red {
+  30% { box-shadow: 0 0 0 3px var(--bad), 0 0 60px 20px var(--bad); }
+}
+
+.boom .well {
+  overflow: visible;
+}
+
+.boom .well i[data-c],
+.boom .fall b {
+  translate: var(--dx) var(--dy);
+  rotate: var(--r);
+  opacity: 0;
+  transition: translate 1s cubic-bezier(.15, .7, .3, 1), rotate 1s, opacity 1s .2s;
+}
+
+
+/* 8. Overlay (start, pause, end) and sharing
+   ========================================================================== */
+
+.ov {
+  position: absolute;
+  inset: 6px; /* same as the .cab padding */
+  z-index: 6;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 20px;
+  overflow-y: auto;
+  border-radius: 10px;
+  background: rgb(10 10 14 / .72);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #f4f4f4;
+  text-align: center;
+}
+
+@media (min-width: 600px) {
+  .ov {
+    inset: 10px;
+  }
+}
+
+.ov h2 {
+  margin: 0;
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.01em;
+}
+
+.ov p {
+  max-width: 26ch;
+  margin: 0;
+  color: #c4c4cc;
+  font-size: 15px;
+}
+
+.share {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / .12);
+}
+
+.share h3 {
+  margin: 0;
+  color: #9a9aa6;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.share ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* hides the item when JS hides the link (e.g. Facebook without a public URL) */
+.share li:has(> [hidden]) {
+  display: none;
+}
+
+.sh {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / .16);
+  border-radius: 999px;
+  background: rgb(255 255 255 / .06);
+  color: #f4f4f4;
+  font: 600 13px var(--font);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+
+.sh:hover {
+  border-color: var(--acc);
+  background: rgb(182 240 0 / .1);
+}
+
+
+/* 9. Piano
+   Lacquered case with red felt, like a real piano.
+   Keys generated in JS: .wk (white) and .bk (black, positioned by --q).
+   Phone: piano fixed to the bottom of the screen, to play without scrolling
+   the page, with wide keys on a strip that scrolls sideways. JS centers the
+   strip on the melody's notes and follows the highlighted key. Keys don't
+   scroll the piano (a drag would become a wrong note): scrolling happens on
+   the top strip, with the arrows.
+   ========================================================================== */
+
+/* on phones the fixed piano would cover the end of the page: reserve its space */
+body {
+  --ph: 128px; /* key height on phones */
+  padding-bottom: calc(var(--ph) + 26px + env(safe-area-inset-bottom));
+}
+
+.piano {
+  display: grid;
+  align-items: center;
+  gap: 14px 16px;
+}
+
+.case {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  grid-column: 1 / -1;
+  padding: 18px 6px calc(6px + env(safe-area-inset-bottom)); /* top strip: scroll area */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-radius: 14px 14px 0 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='10'%3E%3Cpath d='M6 1L2 5l4 4' fill='none' stroke='%23888' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat 10px 4px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='10'%3E%3Cpath d='M1 1l4 4-4 4' fill='none' stroke='%23888' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px top 4px,
+    linear-gradient(#24252d, #101116);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / .06) inset,
+    0 -10px 30px -10px rgb(0 0 0 / .5);
+}
+
+.case::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 600px) {
+  body {
+    padding-bottom: 0;
+  }
+
+  .case {
+    position: static;
+    padding: 14px 12px 12px;
+    overflow-x: visible;
+    border-radius: 18px;
+    background: linear-gradient(#24252d, #101116);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / .06) inset,
+      0 24px 50px -22px rgb(0 0 0 / .6);
+  }
+}
+
+.keys {
+  --wn: 15; /* number of white keys (JS confirms it) */
+  /* white key width on phones: 8.5 visible keys, so the melody (A⁴ to A⁵,
+     8 white keys) fits entirely, with half a key at the edges hinting that
+     the strip scrolls */
+  --kw: max(40px, (100vw - 12px) / 8.5);
+  position: relative;
+  display: flex;
+  width: calc(var(--kw) * var(--wn));
+  height: var(--ph);
+  border-top: 5px solid #8e1b2c;
+  border-radius: 3px;
+  background: var(--console);
+  box-shadow: 0 -1px 0 #5c0f1b;
+  touch-action: none; /* touching a key doesn't scroll the piano */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (min-width: 600px) {
+  .keys {
+    width: auto;
+    height: clamp(130px, 26vw, 220px);
+    touch-action: manipulation;
+  }
+}
+
+@media (min-width: 900px) {
+  .keys {
+    height: clamp(200px, 20vw, 260px);
+  }
+}
+
+.k {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  border: 0;
+  cursor: pointer;
+}
+
+.k span {
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* keyboard shortcuts: only from 600px up (phones have no keyboard) */
+.keys small {
+  display: none;
+}
+
+.keys small {
+  margin-top: 3px;
+  font: 600 10px var(--mono);
+  text-transform: uppercase;
+  opacity: .55;
+}
+
+.keys.demo .k {
+  cursor: default;
+}
+
+/* white keys */
+.wk {
+  flex: 1;
+  margin-right: 1px;
+  padding-bottom: 8px;
+  border-radius: 0 0 7px 7px;
+  background: linear-gradient(#dcdcd6, #fbfbf8 10%, #fff 70%, #ecebe6);
+  color: #3a3a40;
+  font: 600 12px var(--font);
+  box-shadow: inset 0 -6px 0 #d6d5cf, 0 2px 2px rgb(0 0 0 / .5);
+  transition: background .08s, box-shadow .08s, translate .08s;
+}
+
+.wk:has(+ .bk) {
+  margin-right: 0; /* last white key */
+}
+
+.wk.c span {
+  font-weight: 800; /* the Cs work as reference points */
+}
+
+/* black keys */
+.bk {
+  position: absolute;
+  top: 0;
+  left: calc(100% / var(--wn) * var(--q) - 1px);
+  z-index: 2;
+  width: calc(100% / var(--wn) * .58);
+  height: 62%;
+  padding-bottom: 10px;
+  border-radius: 0 0 5px 5px;
+  background: linear-gradient(90deg, #1a1a1f, #34353d 45%, #1a1a1f);
+  color: #b4b4bd;
+  font: 600 clamp(8px, .9vw, 11px) var(--font);
+  translate: -50% 0;
+  box-shadow:
+    inset 0 -7px 0 #0c0c10,
+    inset 0 -8px 0 #3a3b44,
+    0 4px 6px rgb(0 0 0 / .45);
+  transition: box-shadow .08s, translate .08s;
+}
+
+.bk span {
+  font-size: 9px;
+  letter-spacing: -.02em;
+}
+
+@media (min-width: 600px) {
+  .keys small {
+    display: inline;
+  }
+
+  .bk span {
+    font-size: clamp(7px, .75vw, 10px);
+  }
+
+  .wk {
+    margin-right: 2px;
+    padding-bottom: 10px;
+    font-size: clamp(10px, 1.3vw, 14px);
+  }
+}
+
+/* highlighted key: uses the color of the falling piece (data-c on #keys) */
+.hinted .wk.hint {
+  background: linear-gradient(color-mix(in srgb, var(--k, var(--acc)) 60%, #fff), var(--k, var(--acc)));
+  color: #111;
+  box-shadow:
+    inset 0 -6px 0 color-mix(in srgb, var(--k, var(--acc)) 75%, #000),
+    0 0 22px var(--k, var(--acc));
+}
+
+.hinted .bk.hint {
+  background: var(--k, var(--acc));
+  color: #111;
+  box-shadow:
+    inset 0 -7px 0 color-mix(in srgb, var(--k, var(--acc)) 70%, #000),
+    0 0 18px var(--k, var(--acc));
+}
+
+/* pressed key */
+.wk.on {
+  background: linear-gradient(#e4f6a8, #d8f77a) !important;
+  color: #111;
+  translate: 0 2px;
+  box-shadow: inset 0 -2px 0 #b9d35c, 0 1px 1px rgb(0 0 0 / .5) !important;
+}
+
+.bk.on {
+  background: var(--acc-dark) !important;
+  color: #111;
+  translate: -50% 2px;
+  box-shadow: inset 0 -3px 0 #5d7c00 !important;
+}
+
+/* wrong note */
+.k.bad {
+  background: var(--bad) !important;
+  color: #fff;
+}
+
+
+/* 10. Keyboard help and "How to play"
+   ========================================================================== */
+
+/* game controls, all left-aligned: speed, "Highlight keys", play the melody and pause.
+   On phones the piano is fixed, so this is the first thing below the well */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* keyboard shortcut help: only where there's a mouse/trackpad (and, in
+   practice, a keyboard); on a touch screen it's useless */
+.keys-help {
+  display: none;
+  margin: 0;
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+@media (pointer: fine) {
+  .keys-help {
+    display: block;
+  }
+}
+
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 600 11px var(--mono);
+  text-align: center;
+  box-shadow: 0 0 0 1px var(--line) inset, 0 2px 0 var(--line);
+}
+
+.how {
+  grid-column: 1 / -1;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--card-shadow);
+}
+
+.how h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.how ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+@media (min-width: 600px) {
+  .how ul {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 20px;
+  }
+}
+
+.how li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  line-height: 1.4;
+}
+
+/* bullet: a small square in a piece color */
+.how li::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--k);
+  translate: 0 1px;
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / .35);
+}
+
+
+/* 11. Footer
+   ========================================================================== */
+
+.foot {
+  padding-block: 10px 28px;
+  border-top: 1px solid var(--line);
+  color: var(--mute);
+  font-size: 14px;
+  text-align: center;
+}
+
+.foot p {
+  margin: 0;
+}
+
+.foot a {
+  display: inline-block;
+  padding-block: 12px;
+  color: var(--ink);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.foot a:hover {
+  color: light-dark(#4d6b00, var(--acc));
+}
+
+.foot .credit {
+  font-size: 12px;
+}
+
+
+/* Sound notice (phones): pill fixed right above the piano, where the well is
+   still empty at the start of a game; disappears by itself or on tap */
+.toast {
+  position: fixed;
+  bottom: calc(var(--ph) + 40px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 40;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgb(23 24 30 / .92);
+  color: #f4f4f4;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+  translate: -50% 0;
+  box-shadow: 0 10px 30px -10px rgb(0 0 0 / .6);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  animation: toast-in .25s ease-out;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; translate: -50% 8px; }
+}
+
+
+/* 12. HUD over the well (phones, from the first game on)
+   Once a game starts (html[data-state] other than "start", set by JS), the
+   status leaves its place above the well and becomes a HUD in its corner:
+   expected note, next note and a progress line on the frame. It stays a HUD
+   on the end screen too, showing the full score instead of the note: if the
+   status went back above the well at game over, the page would grow and
+   everything would jump (iOS Safari doesn't compensate the scroll). The Pause
+   button is fixed to the corner, since the header scrolls off screen.
+   Exception to mobile first: this mode only exists on phones, and undoing
+   it from 600px up would require resetting almost every property.
+   ========================================================================== */
+
+@media (width < 600px) {
+  html:not([data-state=start]) .status,
+  html:not([data-state=start]) .cab {
+    grid-area: 1 / 1; /* status and well in the same grid cell */
+  }
+
+  html:not([data-state=start]) .status {
+    position: relative;
+    z-index: 10;
+    align-self: start;
+    display: block;
+    width: var(--ww);
+    max-width: none;
+    padding: 14px 12px;
+    background: none;
+    box-shadow: none;
+    pointer-events: none;
+  }
+
+  html:not([data-state=start]) .now {
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    width: max-content;
+  }
+
+  html:not([data-state=start]) .chip {
+    min-width: 40px;
+    height: 36px;
+    padding: 0 6px;
+    border-radius: 9px;
+    font-size: 17px;
+  }
+
+  /* only "→ next note", without the "play" and "next:" labels */
+  html:not([data-state=start]) .now-labels > span:first-child,
+  html:not([data-state=start]) [data-i18n=next] {
+    display: none;
+  }
+
+  html:not([data-state=start]) .now-labels {
+    color: #f4f4f4;
+    font-size: 11px;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  html:not([data-state=start]) .now-labels b {
+    color: inherit;
+  }
+
+  html:not([data-state=start]) #nxN::before {
+    content: "→ ";
+    opacity: .7;
+  }
+
+  html:not([data-state=start]) #prog {
+    display: none;
+  }
+
+  /* during a game: note only; on the end screen (over/won): score only */
+  :is([data-state=play], [data-state=paused]) .score,
+  :is([data-state=over], [data-state=won]) .now {
+    display: none;
+  }
+
+  :is([data-state=over], [data-state=won]) .score div {
+    min-width: 46px;
+    padding: 4px 6px;
+    background: rgb(255 255 255 / .92);
+    color: #111;
+  }
+
+  :is([data-state=over], [data-state=won]) .score dt {
+    color: #555;
+  }
+
+  /* the progress bar becomes a line on the well's top frame */
+  html:not([data-state=start]) .prog {
+    position: absolute;
+    inset: 2px 16px auto;
+    padding: 0;
+  }
+
+  html:not([data-state=start]) .prog progress {
+    height: 3px;
+  }
+
+  html:not([data-state=start]) #pause {
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top));
+    right: 10px;
+    z-index: 30;
+    background: rgb(23 24 30 / .85);
+    color: #f4f4f4;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+}
