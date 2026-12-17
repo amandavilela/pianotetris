@@ -73,7 +73,7 @@ English is the default: the page's HTML and link previews are in English, and an
 
 ## Sharing
 
-At the end of a game (win or game over), buttons appear to share the result: the device's native share sheet (when available), WhatsApp, X, Bluesky, Threads, Facebook and LinkedIn.
+At the end of a game (win or game over), buttons appear to share the result: the device's native share sheet (when available), then WhatsApp, Bluesky, Mastodon, Threads, Facebook, LinkedIn and X, in that order.
 
 - Perfect game: "I nailed every note of PianoTetris on insane speed, come play too!" (with the speed used).
 - With misses: "I nailed 30 of 37 notes of PianoTetris on normal speed, come play too!". The Portuguese text follows the same pattern.

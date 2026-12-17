@@ -214,8 +214,10 @@ README, CLAUDE.md, this file and code comments are in English; the game itself s
 ## 8. Sharing
 
 ### Social networks + native share
-They only show on the end screen (win or game over): the device's native share sheet (when available), WhatsApp, X, Bluesky, Threads, Facebook and LinkedIn. The Portuguese text is "Eu acertei todas as notas de PianoTetris na velocidade X, jogue você também!" (or "X de 37 notas"); the English one follows the same pattern.
+They only show on the end screen (win or game over): the device's native share sheet (when available), then WhatsApp, Bluesky, Mastodon, Threads, Facebook, LinkedIn and X, in that order. The Portuguese text is "Eu acertei todas as notas de PianoTetris na velocidade X, jogue você também!" (or "X de 37 notas"); the English one follows the same pattern.
 - **Tradeoff:** Facebook and LinkedIn only accept a link, not text; without a public URL (e.g. opening from disk), they are hidden.
+- Mastodon has no single share URL (each server is its own site), so its button goes through Share₂Fedi (`s2f.kytta.dev`), an open-source page that asks for the player's server and opens the post there. **Tradeoff:** it depends on a third-party site, and it adds one step (picking the server).
+- Order: WhatsApp first (most used), Bluesky second, X last.
 
 ### No "Copy text"
 The copy button was removed.

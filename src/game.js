@@ -766,16 +766,21 @@ function setupShare() {
 
   const href = {
     whatsapp: `https://wa.me/?text=${F}`,
-    x: `https://x.com/intent/tweet?text=${T}${url ? `&url=${U}` : ''}`,
     bluesky: `https://bsky.app/intent/compose?text=${F}`,
+    // Mastodon has no single site (each server is its own): Share₂Fedi asks for the server, then opens it
+    mastodon: `https://s2f.kytta.dev/?text=${F}`,
     threads: `https://www.threads.net/intent/post?text=${F}`,
     // Facebook and LinkedIn only accept a link (they ignore text): hidden without a public URL
     facebook: url ? `https://www.facebook.com/sharer/sharer.php?u=${U}` : '',
     linkedin: url ? `https://www.linkedin.com/sharing/share-offsite/?url=${U}` : '',
+    x: `https://x.com/intent/tweet?text=${T}${url ? `&url=${U}` : ''}`,
   };
   document.querySelectorAll('#share a[data-net]').forEach((a) => {
-    a.href = href[a.dataset.net];
-    a.hidden = !a.href;
+    // check the value itself: an empty href makes a.href return the page's own URL
+    const link = href[a.dataset.net];
+    a.hidden = !link;
+    if (link) a.href = link;
+    else a.removeAttribute('href');
   });
 
   shareData = url ? { text, url } : { text };
