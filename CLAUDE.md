@@ -55,7 +55,7 @@ Everything lives inside a `{ ... }` block so nothing leaks into globals. The fil
 | What | Where |
 |---|---|
 | Base speed and acceleration | `fallInterval()`: `Math.max(60, Math.max(170, 480 - noteIndex*8) * speedFactor)` |
-| Speed options | the `#spd` select's `<option>`s in the HTML (`value` = multiplier) |
+| Speed options | the `#spd` select's `<option>`s in the HTML (`value` = multiplier: Slow 1.6, Normal 1, Fast .6, Insane .28). When changing a value, add the old one to `RETUNED_SPEEDS` in `game.js` so saved choices still match |
 | Well size on screen | `--ww` on `.game` (mobile and `@media (min-width:900px)`) |
 | Well height | `ROWS` in the JS **and** `aspect-ratio`, `height` and `top` of `.fall b` in the CSS |
 | Miss penalty | `WORST_SLICE` and `HIGHEST_CHANCE` (section 1) |
@@ -69,6 +69,9 @@ Everything lives inside a `{ ... }` block so nothing leaks into globals. The fil
 ## Ideas for later
 
 - Input from a real MIDI keyboard (Web MIDI API) and from a microphone with pitch detection.
-- Real rhythm: give notes a duration and score by timing.
+- Real rhythm: give notes a duration and score by timing. Notes from the evaluation (not implemented):
+  - Runtime cost is negligible: `MELODY` becomes (note, duration) pairs (~1–2 KB more of minified code), one timestamp comparison per key press, and the same per-frame work in `loop()`. Holding notes would only add a `keyup`/`pointerup` listener.
+  - The real issue is timing accuracy: keyboard input adds ~10–30 ms, touch on phones ~30–100 ms, Bluetooth audio 150–250 ms. Use a tolerance window (e.g. ±100–150 ms "good", tighter "perfect"), judge and schedule against `AudioContext.currentTime` instead of `performance.now()`/`setTimeout` (the demo in `listen()` would move to audio-clock scheduling too), and consider a calibration setting ("tap along to the beat") to offset each device's latency.
+  - It's mostly a design change: the music would set the pace (the speed select becomes tempo), a late note becomes a timing miss instead of the piece landing, and scoring could reward accuracy (perfect/good/miss).
 - Other public-domain songs, with a picker.
 - Playwright tests: a perfect game wins, an all-wrong game explodes.

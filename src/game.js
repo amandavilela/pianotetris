@@ -979,8 +979,11 @@ addEventListener('resize', () => {
   resizeTimer = setTimeout(centerPiano, 150);
 });
 
-/* the speed saved on a previous visit wins over the HTML default */
-const savedSpeed = store.get('pt-spd');
+/* the speed saved on a previous visit wins over the HTML default;
+   values of options that were retuned map to their new value */
+const RETUNED_SPEEDS = { '.35': '.28' }; // Insane got faster
+const storedSpeed = store.get('pt-spd');
+const savedSpeed = RETUNED_SPEEDS[storedSpeed] ?? storedSpeed;
 if ([...speedSelect.options].some((o) => o.value === savedSpeed)) {
   speedSelect.value = savedSpeed;
   speedFactor = Number(savedSpeed);
