@@ -1,9 +1,20 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Piano Tetris</title>
+  <!-- description and link previews; JS swaps the content to the chosen language (data-i18n-meta) -->
+  <meta name="description" content="Play the Korobeiniki melody on the piano and stack the pieces: every right note sends the piece to the best spot. Tetris, played on a piano." data-i18n-meta="description">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Piano Tetris">
+  <meta property="og:title" content="Piano Tetris">
+  <meta property="og:description" content="Play the Korobeiniki melody on the piano and stack the pieces: every right note sends the piece to the best spot. Tetris, played on a piano." data-i18n-meta="description">
+  <meta property="og:locale" content="en_US" data-i18n-meta="locale">
+  <meta property="og:locale:alternate" content="pt_BR" data-i18n-meta="altLocale">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Piano Tetris">
+  <meta name="twitter:description" content="Play the Korobeiniki melody on the piano and stack the pieces: every right note sends the piece to the best spot. Tetris, played on a piano." data-i18n-meta="description">
   <link rel="stylesheet" href="styles.css">
   <script src="i18n.js" defer></script>
   <script src="game.js" defer></script>
@@ -12,13 +23,13 @@
   <header class="top wrap">
     <hgroup class="brand">
       <h1>Piano <span>Tetris</span></h1>
-      <p data-i18n="tag">Toque a melodia e encaixe as peças.</p>
+      <p data-i18n="tag">Play the melody and stack the pieces</p>
     </hgroup>
 
     <!-- language: customizable <select> (appearance: base-select) with flags;
          where unsupported (Firefox), it becomes a plain select with text only -->
     <label class="select lang">
-      <span class="vh" data-i18n="langLabel">Idioma</span>
+      <span class="vh" data-i18n="langLabel">Language</span>
       <select id="lang">
         <button><selectedcontent></selectedcontent></button>
         <option value="pt" lang="pt-BR"><svg class="flag" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#009c3b"/><path d="M10 1.6 18.4 7 10 12.4 1.6 7z" fill="#ffdf00"/><circle cx="10" cy="7" r="3.1" fill="#002776"/></svg><span>Português</span></option>
@@ -31,19 +42,19 @@
     <!-- status: expected note, score and progress -->
     <div class="status" role="status">
       <p class="now" id="now">
-        <b class="chip" id="nowN">Mi</b>
+        <b class="chip" id="nowN">E⁵</b>
         <span class="now-labels">
-          <span data-i18n="play">toque</span>
-          <span><span data-i18n="next">depois:</span> <b id="nxN"></b></span>
+          <span data-i18n="play">play</span>
+          <span><span data-i18n="next">next:</span> <b id="nxN"></b></span>
         </span>
       </p>
       <dl class="score">
-        <div><dt data-i18n="hits">certas</dt><dd id="sOk">0</dd></div>
-        <div class="bad"><dt data-i18n="misses">erros</dt><dd id="sBad">0</dd></div>
-        <div><dt data-i18n="lines">linhas</dt><dd id="sLines">0</dd></div>
+        <div><dt data-i18n="hits">hits</dt><dd id="sOk">0</dd></div>
+        <div class="bad"><dt data-i18n="misses">misses</dt><dd id="sBad">0</dd></div>
+        <div><dt data-i18n="lines">lines</dt><dd id="sLines">0</dd></div>
       </dl>
       <p class="prog">
-        <span id="prog">nota 1 de 37</span>
+        <span id="prog">note 1 of 37</span>
         <progress id="bar" max="37" value="0" aria-labelledby="prog"></progress>
       </p>
     </div>
@@ -57,13 +68,13 @@
 
       <section class="ov" id="ov" aria-labelledby="ovT">
         <h2 id="ovT">Piano Tetris</h2>
-        <p id="ovP">Toque no piano a nota marcada na peça que está caindo.</p>
-        <button class="btn" id="ovB" type="button">Jogar</button>
+        <p id="ovP">Play the note shown on the falling piece.</p>
+        <button class="btn" id="ovB" type="button">Play</button>
 
         <section class="share" id="share" aria-labelledby="shT" hidden>
-          <h3 id="shT" data-i18n="shareTitle">Compartilhe seu resultado</h3>
+          <h3 id="shT" data-i18n="shareTitle">Share your result</h3>
           <ul>
-            <li><button class="sh" id="shNative" type="button" hidden data-i18n="shareNative">Compartilhar…</button></li>
+            <li><button class="sh" id="shNative" type="button" hidden data-i18n="shareNative">Share…</button></li>
             <li><a class="sh" data-net="whatsapp" target="_blank" rel="noopener">WhatsApp</a></li>
             <li><a class="sh" data-net="x" target="_blank" rel="noopener">X</a></li>
             <li><a class="sh" data-net="bluesky" target="_blank" rel="noopener">Bluesky</a></li>
@@ -83,31 +94,31 @@
       <!-- game controls: below the piano on desktop, below the well on phones -->
       <div class="controls">
         <label class="select speed">
-          <span data-i18n="speedLabel">Velocidade</span>
+          <span data-i18n="speedLabel">Speed</span>
           <select id="spd">
-            <option value="1.6" selected data-i18n="slow">Lenta</option>
+            <option value="1.6" selected data-i18n="slow">Slow</option>
             <option value="1" data-i18n="normal">Normal</option>
-            <option value=".6" data-i18n="fast">Rápida</option>
-            <option value=".35" data-i18n="insane">Insana</option>
+            <option value=".6" data-i18n="fast">Fast</option>
+            <option value=".35" data-i18n="insane">Insane</option>
           </select>
         </label>
-        <label class="toggle"><input type="checkbox" id="hint" checked> <span data-i18n="hint">Destacar a tecla</span></label>
+        <label class="toggle"><input type="checkbox" id="hint" checked> <span data-i18n="hint">Highlight keys</span></label>
         <!-- JS swaps the buttons' icon (data-icon) and text/name -->
-        <button class="btn alt" id="listen" type="button" data-icon="note">Ouvir melodia</button>
-        <button class="btn alt icon" id="pause" type="button" data-icon="pause" aria-label="Pausar" title="Pausar" hidden></button>
+        <button class="btn alt" id="listen" type="button" data-icon="note">Play the melody</button>
+        <button class="btn alt icon" id="pause" type="button" data-icon="pause" aria-label="Pause" title="Pause" hidden></button>
       </div>
       <!-- shortcut help: only shows with a mouse/trackpad (pointer: fine), i.e. where there is a keyboard -->
-      <p class="keys-help" data-i18n-html="keysHelp">Duas oitavas, do Dó⁴ (dó central) ao Dó⁶. No teclado, a melodia fica toda na fileira do meio: <kbd data-code="KeyA">A</kbd>–<kbd data-code="KeyK">K</kbd> vão do Lá⁴ ao Lá⁵, e <kbd data-code="KeyL">L</kbd> <kbd data-code="Semicolon">Ç</kbd> seguem até o Dó⁶. As pretas ficam logo acima: <kbd data-code="KeyW">W</kbd> <kbd data-code="KeyR">R</kbd> <kbd data-code="KeyT">T</kbd> <kbd data-code="KeyU">U</kbd> <kbd data-code="KeyI">I</kbd> <kbd data-code="KeyO">O</kbd>. O trecho grave fica em <kbd data-code="KeyZ">Z</kbd>–<kbd data-code="KeyB">B</kbd>. <kbd>Esc</kbd> pausa.</p>
+      <p class="keys-help" data-i18n-html="keysHelp">Two octaves, from C⁴ (middle C) to C⁶. On the keyboard, the whole melody sits on the home row: <kbd data-code="KeyA">A</kbd>–<kbd data-code="KeyK">K</kbd> go from A⁴ to A⁵, and <kbd data-code="KeyL">L</kbd> <kbd data-code="Semicolon">;</kbd> continue up to C⁶. Black keys sit right above: <kbd data-code="KeyW">W</kbd> <kbd data-code="KeyR">R</kbd> <kbd data-code="KeyT">T</kbd> <kbd data-code="KeyU">U</kbd> <kbd data-code="KeyI">I</kbd> <kbd data-code="KeyO">O</kbd>. The low range is on <kbd data-code="KeyZ">Z</kbd>–<kbd data-code="KeyB">B</kbd>. <kbd>Esc</kbd> pauses.</p>
 
       <section class="how" aria-labelledby="howT">
-        <h2 id="howT" data-i18n="howTitle">Como jogar</h2>
+        <h2 id="howT" data-i18n="howTitle">How to play</h2>
         <ul>
-          <li data-c="I" data-i18n="how1">Cada peça que cai é uma nota. Toque a nota e a peça cai no melhor encaixe.</li>
-          <li data-c="Z" data-i18n="how2">Nota errada: a peça racha e cai num lugar ruim.</li>
-          <li data-c="L" data-i18n="how3">Demorou e a peça encostou na pilha: conta como erro.</li>
-          <li data-c="G" data-i18n="how4">Três erros seguidos: sobe uma linha de lixo por baixo.</li>
-          <li data-c="T" data-i18n="how5">Pilha no topo: fim de jogo.</li>
-          <li data-c="S" data-i18n="how6">Enquanto a melodia toca em "Ouvir melodia", o jogo fica parado.</li>
+          <li data-c="I" data-i18n="how1">Each falling piece is a note. Play the note and the piece drops into the best spot.</li>
+          <li data-c="Z" data-i18n="how2">Wrong note: the piece cracks and lands in a bad spot.</li>
+          <li data-c="L" data-i18n="how3">Too slow and the piece touches the stack: it counts as a miss.</li>
+          <li data-c="G" data-i18n="how4">Three misses in a row: a garbage line rises from the bottom.</li>
+          <li data-c="T" data-i18n="how5">Stack hits the top: game over.</li>
+          <li data-c="S" data-i18n="how6">While "Play the melody" is playing, the game is on hold.</li>
         </ul>
       </section>
     </section>
@@ -117,8 +128,8 @@
   <p class="toast" id="toast" role="status" hidden></p>
 
   <footer class="foot wrap">
-    <p><span data-i18n="madeBy">Desenvolvido por</span> <a href="https://amandavilela.me">Amanda Vilela</a></p>
-    <p class="credit" data-i18n="credit">Melodia: Korobeiniki, canção folclórica russa (domínio público), simplificada e sem ritmo.</p>
+    <p><span data-i18n="madeBy">Made by</span> <a href="https://amandavilela.me">Amanda Vilela</a></p>
+    <p class="credit" data-i18n="credit">Melody: Korobeiniki, Russian folk song (public domain), simplified and without rhythm.</p>
   </footer>
 </body>
 </html>

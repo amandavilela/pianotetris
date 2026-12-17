@@ -51,7 +51,7 @@ bun run deploy    # builds and publishes dist/ to the gh-pages branch
 
 ## Languages
 
-The game opens in Portuguese or English according to the browser language (Portuguese for `pt-*`, English for everything else). The flag picker switches instantly, even mid-game, and the choice is saved in `localStorage`. In Portuguese, notes use solfège names (Dó Ré Mi…); in English, letters (C D E…).
+English is the default: the page's HTML and link previews are in English, and any browser language other than Portuguese opens in English. Browsers set to Portuguese (`pt-*`) open in Portuguese. The flag picker switches instantly, even mid-game, and the choice is saved in `localStorage`. In Portuguese, notes use solfège names (Dó Ré Mi…); in English, letters (C D E…).
 
 ## Phones
 

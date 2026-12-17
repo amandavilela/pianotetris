@@ -118,8 +118,8 @@ const isBlack = (n) => [1, 3, 6, 8, 10].includes(n % 12);
    ========================================================================== */
 
 const SUPERSCRIPT = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-let lang = 'pt';
-let L = I18N.pt;
+let lang = 'en'; // default; setLang(detectLang()) picks the real one at startup
+let L = I18N.en;
 const noteName = {};
 const spokenName = {};
 
@@ -897,6 +897,9 @@ function setLang(code) {
   $('lang').value = code;
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     el.textContent = L.text[el.dataset.i18n];
+  });
+  document.querySelectorAll('[data-i18n-meta]').forEach((el) => {
+    el.content = L.meta[el.dataset.i18nMeta];
   });
   document.querySelectorAll('[data-i18n-html]').forEach((el) => {
     el.innerHTML = L.html[el.dataset.i18nHtml]; // only our own text, with <kbd>

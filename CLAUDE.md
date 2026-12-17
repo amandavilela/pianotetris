@@ -26,8 +26,9 @@ All documentation (Markdown files and code comments) is written in English. The 
 ## Languages (`src/i18n.js`)
 
 - `I18N.pt` and `I18N.en` have the same fields. Static HTML texts use `data-i18n="key"` (→ `L.text`) or `data-i18n-html` (→ `L.html`, only for our own text with `<kbd>`). Dynamic texts (overlay, buttons, progress, share) are functions/strings called by `game.js`.
-- `detectLang()`: `localStorage['pt-lang']` → `navigator.languages` → English. `setLang()` rebuilds note names (`noteName`/`spokenName`), piano labels, buttons, `render()` and the current overlay.
+- English is the default: the static HTML text, `<html lang>` and meta tags are in English (it's what loads before JS and what link previews read), and English is the fallback. `detectLang()`: `localStorage['pt-lang']` → `navigator.languages` (a `pt-*` browser opens in Portuguese) → English. When changing a text in `I18N.en`, update the matching static text in `src/index.html` too. `setLang()` rebuilds note names (`noteName`/`spokenName`), piano labels, buttons, `render()` and the current overlay.
 - The grid stores the MIDI note (`n`), not its name, so already stacked pieces get retranslated. The overlay is opened by key (`show('over', i, n)`), and `overlayNow` keeps the current key.
+- `<head>` meta tags (description, Open Graph, Twitter card) marked with `data-i18n-meta` take their `content` from `L.meta` (`description`, `locale`, `altLocale`). The HTML keeps the English values as the static default.
 - To add a language: copy the `en` block, translate it, and add an `<option>` to `#lang`.
 
 ## `src/game.js` architecture

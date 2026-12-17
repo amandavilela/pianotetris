@@ -5,6 +5,8 @@
 const I18N={
   pt:{
     htmlLang:'pt-BR',
+    // <meta data-i18n-meta> in the <head>: description and link previews (Open Graph)
+    meta:{description:'Toque a melodia de Korobeiniki no piano e encaixe as peças: cada nota certa leva a peça ao melhor lugar. Tetris tocado no piano.',locale:'pt_BR',altLocale:'en_US'},
     notes:['Dó','Dó♯','Ré','Ré♯','Mi','Fá','Fá♯','Sol','Sol♯','Lá','Lá♯','Si'],
     text:{
       tag:'Toque a melodia e encaixe as peças',
@@ -42,6 +44,7 @@ const I18N={
   },
   en:{
     htmlLang:'en',
+    meta:{description:'Play the Korobeiniki melody on the piano and stack the pieces: every right note sends the piece to the best spot. Tetris, played on a piano.',locale:'en_US',altLocale:'pt_BR'},
     notes:['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],
     text:{
       tag:'Play the melody and stack the pieces',

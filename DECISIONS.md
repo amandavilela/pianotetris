@@ -185,14 +185,24 @@ Order: saved choice → `navigator.languages` → English.
 - *Why:* opens in the player's language without asking; whoever prefers the other one picks it by flag, and the choice is saved.
 - **Tradeoff:** any language other than Portuguese falls back to English.
 
+### English is the default
+The HTML (interface text, `<html lang>`, meta tags) is in English, and English is the fallback. Browsers set to Portuguese still open in Portuguese, and a choice made with the flag is saved.
+- *Why:* the game is for anyone; English is what link previews, search engines and non-Portuguese browsers get, while Portuguese speakers keep their language automatically.
+- **Tradeoff:** a Portuguese-speaking player sees English for an instant before the JS switches the language (the scripts are `defer`, so it's usually unnoticeable), and link previews are always in English.
+
 ### Switching language without reloading, even mid-game
 The grid stores the MIDI note, not its name, so already stacked pieces get retranslated (Dó⁵ → C⁵).
-- **Tradeoff:** every dynamic text has to go through `I18N`; the HTML holds the Portuguese text as the default plus `data-i18n` for switching.
+- **Tradeoff:** every dynamic text has to go through `I18N`; the HTML holds the English text as the default plus `data-i18n` for switching, so a text change has to be made in both places.
+
+### Meta tags follow the language
+The description, Open Graph and Twitter card tags in `<head>` have English content in the HTML and are switched by `setLang()` (`data-i18n-meta`, from `L.meta`), together with `og:locale`.
+- *Why:* the description matches the language the player sees, including for search engines that run JavaScript (Google does).
+- **Tradeoff:** link previews (WhatsApp, X, Facebook, LinkedIn…) don't run JavaScript, so they always show the English description from the HTML. There's no `og:image` or `og:url` yet: they need the final public URL and a preview image.
 
 ### Documentation in English
 README, CLAUDE.md, this file and code comments are in English; the game itself stays bilingual.
 - *Why:* makes the project readable for anyone, regardless of the interface language.
-- **Tradeoff:** the HTML still holds the Portuguese interface text as its default content (it's what loads before `i18n.js` runs).
+- **Tradeoff:** none in particular; the HTML's default interface text is in English too.
 
 ---
 
