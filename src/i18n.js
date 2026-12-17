@@ -1,4 +1,4 @@
-// Piano Tetris: texts in Portuguese and English.
+// PianoTetris: texts in Portuguese and English.
 // `text`: keys used by data-i18n (textContent) in the HTML.
 // `html`: keys used by data-i18n-html (content with <kbd>; only our own text, never the user's).
 // Everything else is used by game.js.
@@ -32,15 +32,15 @@ const I18N={
     prog:(i,n)=>`nota ${i} de ${n}`,done:'música completa',end:'fim',
     soundHint:'Sem som? Aumente o volume e confira se o celular não está no silencioso.',
     ov:{
-      start:()=>['Piano Tetris','Toque no piano a nota marcada na peça que está caindo.','Jogar'],
+      start:()=>['PianoTetris','Toque no piano a nota marcada na peça que está caindo.','Jogar'],
       paused:()=>['Pausado','A peça espera por você.','Continuar'],
       over:(i,n)=>['Fim de jogo',`A pilha chegou ao topo na nota ${i} de ${n}.`,'Tentar de novo'],
       won:bad=>['Música completa!',bad?`Você chegou ao fim com ${bad} erro${bad>1?'s':''}.`:'Música perfeita, sem nenhum erro.','Jogar de novo'],
       listening:()=>['Ouvindo a melodia','Acompanhe as teclas acesas. O jogo volta quando a música acabar ou quando você clicar em Parar.'],
     },
     share:(all,ok,n,speed)=>all
-      ?`Eu acertei todas as notas de tetris piano na velocidade ${speed}, jogue você também!`
-      :`Eu acertei ${ok} de ${n} notas de tetris piano na velocidade ${speed}, jogue você também!`,
+      ?`Eu acertei todas as notas de PianoTetris na velocidade ${speed}, jogue você também!`
+      :`Eu acertei ${ok} de ${n} notas de PianoTetris na velocidade ${speed}, jogue você também!`,
   },
   en:{
     htmlLang:'en',
@@ -70,14 +70,14 @@ const I18N={
     prog:(i,n)=>`note ${i} of ${n}`,done:'song complete',end:'end',
     soundHint:"No sound? Turn up the volume and make sure your phone isn't on silent.",
     ov:{
-      start:()=>['Piano Tetris','Play the note shown on the falling piece.','Play'],
+      start:()=>['PianoTetris','Play the note shown on the falling piece.','Play'],
       paused:()=>['Paused','The piece is waiting for you.','Resume'],
       over:(i,n)=>['Game over',`The stack hit the top at note ${i} of ${n}.`,'Try again'],
       won:bad=>['Song complete!',bad?`You made it to the end with ${bad} miss${bad>1?'es':''}.`:'Perfect song, not a single miss.','Play again'],
       listening:()=>['Listening to the melody','Follow the lit keys. The game comes back when the song ends or when you click Stop.'],
     },
     share:(all,ok,n,speed)=>all
-      ?`I nailed every note of tetris piano on ${speed} speed, come play too!`
-      :`I nailed ${ok} of ${n} notes of tetris piano on ${speed} speed, come play too!`,
+      ?`I nailed every note of PianoTetris on ${speed} speed, come play too!`
+      :`I nailed ${ok} of ${n} notes of PianoTetris on ${speed} speed, come play too!`,
   },
 };

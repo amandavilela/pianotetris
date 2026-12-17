@@ -3,15 +3,19 @@
 //   src/styles.css            → minified, inlined in a <style> at the top of <head>
 //   src/i18n.js + src/game.js → joined, minified, written to dist/app.<hash>.js
 //   src/index.html            → minified, written to dist/index.html
+//   src/og-image.png          → copied as is (link preview image)
 //
 // Uses only Bun (no dependencies). Run with: bun run build
 
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const SRC = 'src';
 const DIST = 'dist';
 const TMP = join(DIST, '.tmp');
+
+/* files copied to dist/ untouched */
+const ASSETS = ['og-image.png'];
 
 /* the scripts share a global (I18N), so they're joined in load order */
 const SCRIPTS = ['i18n.js', 'game.js'];
@@ -80,6 +84,7 @@ async function build() {
     writeFile(join(DIST, 'index.html'), page),
     writeFile(join(DIST, jsName), js),
     writeFile(join(DIST, '.nojekyll'), ''), // GitHub Pages: serve files as they are
+    ...ASSETS.map((name) => copyFile(join(SRC, name), join(DIST, name))),
   ]);
 
   const kb = (s: string) => `${(Buffer.byteLength(s) / 1024).toFixed(1)} KB`;

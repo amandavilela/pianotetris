@@ -1,4 +1,4 @@
-# Piano Tetris: project context
+# PianoTetris: project context
 
 Game prototype: Tetris controlled by a piano. Each note of the Korobeiniki melody (Russian folk song, public domain) is a piece. See `README.md` for rules and controls and `DECISIONS.md` for why decisions were made and their tradeoffs (update it when making a new decision).
 
@@ -28,6 +28,7 @@ All documentation (Markdown files and code comments) is written in English. The 
 - `I18N.pt` and `I18N.en` have the same fields. Static HTML texts use `data-i18n="key"` (→ `L.text`) or `data-i18n-html` (→ `L.html`, only for our own text with `<kbd>`). Dynamic texts (overlay, buttons, progress, share) are functions/strings called by `game.js`.
 - English is the default: the static HTML text, `<html lang>` and meta tags are in English (it's what loads before JS and what link previews read), and English is the fallback. `detectLang()`: `localStorage['pt-lang']` → `navigator.languages` (a `pt-*` browser opens in Portuguese) → English. When changing a text in `I18N.en`, update the matching static text in `src/index.html` too. `setLang()` rebuilds note names (`noteName`/`spokenName`), piano labels, buttons, `render()` and the current overlay.
 - The grid stores the MIDI note (`n`), not its name, so already stacked pieces get retranslated. The overlay is opened by key (`show('over', i, n)`), and `overlayNow` keeps the current key.
+- The link preview image is `src/og-image.png` (1200×630), copied as is by `build.ts` (`ASSETS`). `og:url`, `og:image` and `twitter:image` use absolute URLs on `https://amandavilela.github.io/pianotetris/`; update them if the domain changes.
 - `<head>` meta tags (description, Open Graph, Twitter card) marked with `data-i18n-meta` take their `content` from `L.meta` (`description`, `locale`, `altLocale`). The HTML keeps the English values as the static default.
 - To add a language: copy the `en` block, translate it, and add an `<option>` to `#lang`.
 

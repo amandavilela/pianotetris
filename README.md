@@ -1,6 +1,6 @@
-# Piano Tetris
+# PianoTetris
 
-![Piano Tetris Screenshot](piano-tetris.png)
+![PianoTetris Screenshot](piano-tetris.png)
 
 A game where you play the Russian folk melody **Korobeiniki** (the Tetris theme) on a piano. Each note is a falling piece: play the right note and the piece drops into the best spot; play a wrong one and it lands somewhere bad. If the stack reaches the top, the screen explodes. The goal is to reach the end of the song.
 
@@ -34,6 +34,7 @@ bun run deploy    # builds and publishes dist/ to the gh-pages branch
 | `src/styles.css` | All visuals: layout, well grid, piece colors, cracked blocks, explosion, piano |
 | `src/i18n.js` | Every text in Portuguese and English (interface, note names, messages, share text) |
 | `src/game.js` | State, gravity, placement choice, lines, garbage, audio (Web Audio), input |
+| `src/og-image.png` | Link preview image (1200×630) used by the Open Graph and Twitter meta tags |
 | `build.ts` | Minifies `src/` into `dist/` with Bun |
 | `deploy.ts` | Builds and publishes `dist/` to the `gh-pages` branch |
 | `package.json` | Bun scripts: `dev`, `build`, `preview`, `deploy` |
@@ -74,7 +75,7 @@ English is the default: the page's HTML and link previews are in English, and an
 
 At the end of a game (win or game over), buttons appear to share the result: the device's native share sheet (when available), WhatsApp, X, Bluesky, Threads, Facebook and LinkedIn.
 
-- Perfect game: "I nailed every note of tetris piano on insane speed, come play too!" (with the speed used).
-- With misses: "I nailed 30 of 37 notes of tetris piano on normal speed, come play too!". The Portuguese text follows the same pattern.
+- Perfect game: "I nailed every note of PianoTetris on insane speed, come play too!" (with the speed used).
+- With misses: "I nailed 30 of 37 notes of PianoTetris on normal speed, come play too!". The Portuguese text follows the same pattern.
 - The speed is the slowest one used during the game, so switching to Insane at the end doesn't count.
 - The game link is included when the page is published (http/https). Facebook and LinkedIn only accept a link, so they are hidden when the page is opened straight from a file.

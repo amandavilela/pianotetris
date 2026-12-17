@@ -1,4 +1,4 @@
-// Piano Tetris: game logic (no dependencies).
+// PianoTetris: game logic (no dependencies).
 // Everything lives inside this block so nothing leaks into globals.
 // Texts live in i18n.js (global I18N).
 //
