@@ -13,10 +13,15 @@ The project started as a playable 404 page and became a game of its own; every 4
 - *Why:* the game outgrew an easter egg.
 - **Tradeoff:** nothing relevant; the folder name (`piano-tetris-404`) remains as a leftover.
 
-### No framework, no build, no dependencies
-HTML, CSS and two classic scripts (`i18n.js` and `game.js`), no bundler.
+### No framework, no runtime dependencies
+HTML, CSS and two classic scripts (`i18n.js` and `game.js`) that run as they are, no bundler during development.
 - *Why:* opens straight from disk, loads fast, anyone can read the code; CSS handles the visuals and JS only the state.
 - **Tradeoff:** no ES modules, types or automated tests. All of `game.js` lives inside a `{ }` block so nothing leaks into globals, and `i18n.js` exposes a single global (`I18N`).
+
+### A small Bun build, only for deployment
+The readable source lives in `src/` and still runs as it is. `bun run build` minifies it into `dist/`: CSS inlined in a `<style>` at the top of the page, the two scripts joined and minified into `app.<hash>.js`, and minified HTML. `bun run deploy` publishes `dist/` to the `gh-pages` branch.
+- *Why:* smaller download and one request fewer for the CSS (inlined, so nothing blocks the first render), without giving up a source that opens straight from disk. Bun does bundling and minification by itself, so there are still no dependencies.
+- **Tradeoff:** there is now a step between editing and publishing. Bun rewrites some modern CSS into equivalent forms (e.g. `light-dark()` into variables, `width < 600px` into `max-width: 599.999px`). The HTML minifier is a simple one of our own: it only removes whitespace containing line breaks, so it can't break inline spacing, but it also doesn't squeeze everything. The deploy commits on top of `gh-pages` instead of force-pushing, so the branch keeps every deploy in its history (it grows a little each time), and it refuses to run with uncommitted changes.
 
 ### `game.js` as a single file, in numbered sections
 The JS follows the same pattern as the CSS: a table of contents at the top, 15 numbered sections, one statement per line, descriptive names, and helpers for what used to repeat (`store`, `later`, `restartAnimation`, `togglePause`, `countMiss`).

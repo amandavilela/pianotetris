@@ -6,7 +6,8 @@ All documentation (Markdown files and code comments) is written in English. The 
 
 ## Principles
 
-- **Less JS, more platform.** No frameworks, no build, no dependencies. CSS handles all visuals and animations; JS only keeps state and makes decisions.
+- **Source in `src/`, build only for deploy.** `src/` runs as it is in the browser (open `src/index.html`); `build.ts` (Bun, no dependencies) minifies it into `dist/` (CSS inlined in `<style>`, `i18n.js` + `game.js` joined into `app.<hash>.js` as an IIFE, minified HTML), and `deploy.ts` commits `dist/` to the `gh-pages` branch through a temporary worktree, never force-pushing. If you change the `<link>`/`<script>` tags in `src/index.html`, update `build.ts` (it fails loudly if they're missing). The HTML minifier only removes whitespace that contains a line break, so keep meaningful spaces between inline tags on the same line.
+- **Less JS, more platform.** No frameworks, no runtime dependencies. CSS handles all visuals and animations; JS only keeps state and makes decisions.
 - **Respectful keyboard.** Keys are only captured for mapped notes (and `Esc` to pause).
 - **Layout and HTML:**
   - `<header>` only holds the `<hgroup>` (logo drawn in CSS on `::before`) and the language picker on the right.
@@ -22,14 +23,14 @@ All documentation (Markdown files and code comments) is written in English. The 
 - **Accessibility:** native controls (`button`, `select`, checkbox), visible focus, 44px+ targets, `prefers-reduced-motion` turns animations off.
 - **Performance:** nothing blocks the title's LCP. No external fonts: text uses the system font (`--font` and `--mono` on `:root` in the CSS).
 
-## Languages (`i18n.js`)
+## Languages (`src/i18n.js`)
 
 - `I18N.pt` and `I18N.en` have the same fields. Static HTML texts use `data-i18n="key"` (→ `L.text`) or `data-i18n-html` (→ `L.html`, only for our own text with `<kbd>`). Dynamic texts (overlay, buttons, progress, share) are functions/strings called by `game.js`.
 - `detectLang()`: `localStorage['pt-lang']` → `navigator.languages` → English. `setLang()` rebuilds note names (`noteName`/`spokenName`), piano labels, buttons, `render()` and the current overlay.
 - The grid stores the MIDI note (`n`), not its name, so already stacked pieces get retranslated. The overlay is opened by key (`show('over', i, n)`), and `overlayNow` keeps the current key.
 - To add a language: copy the `en` block, translate it, and add an `<option>` to `#lang`.
 
-## `game.js` architecture
+## `src/game.js` architecture
 
 Everything lives inside a `{ ... }` block so nothing leaks into globals. The file is split into 15 numbered sections, with a table of contents at the top (like `styles.css`). Conventions: one statement per line, `const` by default, descriptive names, small functions with a comment explaining why.
 

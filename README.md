@@ -2,26 +2,39 @@
 
 A game where you play the Russian folk melody **Korobeiniki** (the Tetris theme) on a piano. Each note is a falling piece: play the right note and the piece drops into the best spot; play a wrong one and it lands somewhere bad. If the stack reaches the top, the screen explodes. The goal is to reach the end of the song.
 
-No dependencies and no build step: HTML, CSS and two classic scripts.
+No runtime dependencies. The source in `src/` is plain HTML, CSS and two classic scripts that run as they are; [Bun](https://bun.sh) only minifies them for deployment.
 
 ## Running
 
-Open `index.html` directly in the browser, or serve the folder:
+Open `src/index.html` directly in the browser, or serve it:
 
 ```bash
-npx serve .
-# or
-python3 -m http.server 8000
+bun run dev       # serves src/
 ```
+
+## Build and deploy
+
+```bash
+bun run build     # minifies src/ into dist/
+bun run preview   # serves dist/, to check the built site
+bun run deploy    # builds and publishes dist/ to the gh-pages branch
+```
+
+- **Build** (`build.ts`): the CSS is minified and inlined in a `<style>` at the top of the page; `i18n.js` and `game.js` are joined and minified into `app.<hash>.js` (the hash makes browsers fetch the new file after each deploy); the HTML is minified. Everything goes to `dist/`, which is not committed.
+- **Deploy** (`deploy.ts`): refuses to run with uncommitted changes, builds, then commits the contents of `dist/` to the `gh-pages` branch (through a temporary git worktree, so your current branch isn't touched) and pushes it. It never force-pushes: each deploy is a new commit, and the message names the source commit.
+- **GitHub Pages:** the first time, enable it in the repository's Settings → Pages → "Deploy from a branch" → `gh-pages` / root.
 
 ## Files
 
 | File | Contents |
 |---|---|
-| `index.html` | Markup: header with the language picker, status (expected note, progress, score), well, overlay, piano and game controls |
-| `styles.css` | All visuals: layout, well grid, piece colors, cracked blocks, explosion, piano |
-| `i18n.js` | Every text in Portuguese and English (interface, note names, messages, share text) |
-| `game.js` | State, gravity, placement choice, lines, garbage, audio (Web Audio), input |
+| `src/index.html` | Markup: header with the language picker, status (expected note, progress, score), well, overlay, piano and game controls |
+| `src/styles.css` | All visuals: layout, well grid, piece colors, cracked blocks, explosion, piano |
+| `src/i18n.js` | Every text in Portuguese and English (interface, note names, messages, share text) |
+| `src/game.js` | State, gravity, placement choice, lines, garbage, audio (Web Audio), input |
+| `build.ts` | Minifies `src/` into `dist/` with Bun |
+| `deploy.ts` | Builds and publishes `dist/` to the `gh-pages` branch |
+| `package.json` | Bun scripts: `dev`, `build`, `preview`, `deploy` |
 | `CLAUDE.md` | Context for Claude Code: architecture, tuning points, conventions |
 | `DECISIONS.md` | Decisions made in the project, with the reason and the tradeoffs of each |
 

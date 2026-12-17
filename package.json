@@ -1,0 +1,11 @@
+{
+  "name": "piano-tetris",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build.ts",
+    "deploy": "bun deploy.ts",
+    "dev": "bunx serve src",
+    "preview": "bunx serve dist"
+  }
+}
