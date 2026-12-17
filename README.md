@@ -1,5 +1,7 @@
 # Piano Tetris
 
+![Piano Tetris Screenshot](piano-tetris.png)
+
 A game where you play the Russian folk melody **Korobeiniki** (the Tetris theme) on a piano. Each note is a falling piece: play the right note and the piece drops into the best spot; play a wrong one and it lands somewhere bad. If the stack reaches the top, the screen explodes. The goal is to reach the end of the song.
 
 No runtime dependencies. The source in `src/` is plain HTML, CSS and two classic scripts that run as they are; [Bun](https://bun.sh) only minifies them for deployment.
